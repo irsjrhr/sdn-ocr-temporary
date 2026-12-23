@@ -6,6 +6,7 @@ Aplikasi web menggunakan **autentikasi saja** (memastikan user sudah login) **ta
 ## Daftar Akun Default
 | Username | Password | Nama | Role (Info Profil) |
 | :--- | :--- | :--- | :--- |
+| `ap.analyst@sdn.id` | `@apocr123` | AP OCR Analyst | Admin |
 | `admin` | `admin123` | Administrator | Admin |
 | `operator` | `operator123` | OCR Operator | Operator |
 

@@ -13,6 +13,11 @@ class AuthController extends Controller
      * Ubah atau tambahkan akun langsung di array ini.
      */
     private const STATIC_USERS = [
+        'ap.analyst@sdn.id' => [
+            'password' => '@apocr123',
+            'name' => 'AP OCR Analyst',
+            'role' => 'Admin',
+        ],
         'admin' => [
             'password' => 'admin123',
             'name' => 'Administrator',
