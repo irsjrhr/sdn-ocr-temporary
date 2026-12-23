@@ -1,0 +1,226 @@
+{
+    "pagination": {
+        "total": 1,
+        "total_pages": 1,
+        "next": null,
+        "previous": null
+    },
+    "results": [
+        {
+            "url": "",
+            "status": "exporting",
+            "arrived_at": "2026-12-18T06:51:09.542865Z",
+            "exported_at": null,
+            "export_failed_at": null,
+            "document": {
+                "url": "",
+                "file_name": "3043903545.pdf",
+                "file": "https://nanonets.s3.us-west-2.amazonaws.com/uploadedfiles/c3f46fcd-e5ca-4412-a3ef-b08494c04361/RawPredictions/2bf15624-d896-4ea2-abb3-dafda7b0a171.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA5F4WPNNTKNGXTCJV%2F20261218%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261218T065109Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&response-cache-control=no-cache&X-Amz-Signature=c5fc5bd27a0fdd9f3cb554597169eaed21487890a53c8d07374cd3a3611142b9"
+            },
+            "modifier": {
+                "url": "",
+                "username": ""
+            },
+            "schema": {
+                "url": ""
+            },
+            "metadata": [],
+            "content": [
+                {
+                    "category": "section",
+                    "schema_id": "invoice_details_section",
+                    "children": [
+                        {
+                            "category": "datapoint",
+                            "schema_id": "invoice_id",
+                            "rir_confidence": 0,
+                            "value": "3043903545",
+                            "type": "string"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "order_id",
+                            "rir_confidence": 0,
+                            "value": "SAGRM-50F060162",
+                            "type": "string"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "date_issue",
+                            "rir_confidence": 0,
+                            "value": "2026-12-07",
+                            "type": "date"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "date_due",
+                            "rir_confidence": 0,
+                            "value": "2027-01-01",
+                            "type": "date"
+                        }
+                    ]
+                },
+                {
+                    "category": "section",
+                    "schema_id": "payment_info_section",
+                    "children": []
+                },
+                {
+                    "category": "section",
+                    "schema_id": "totals_section",
+                    "children": [
+                        {
+                            "category": "datapoint",
+                            "schema_id": "amount_total_base",
+                            "rir_confidence": 0,
+                            "value": "43826548",
+                            "type": "number"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "amount_total_tax",
+                            "rir_confidence": 0,
+                            "value": "4820920",
+                            "type": "number"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "amount_total",
+                            "rir_confidence": 0,
+                            "value": "48647468",
+                            "type": "number"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "amount_due",
+                            "rir_confidence": 0,
+                            "value": "48647468",
+                            "type": "number"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "currency",
+                            "rir_confidence": 0,
+                            "value": "rp",
+                            "type": "enum"
+                        },
+                        {
+                            "category": "multivalue",
+                            "schema_id": "tax_details",
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "category": "section",
+                    "schema_id": "vendor_section",
+                    "children": [
+                        {
+                            "category": "datapoint",
+                            "schema_id": "sender_name",
+                            "rir_confidence": 0,
+                            "value": "P.T.Unilever Indonesia Tbk.",
+                            "type": "string"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "sender_address",
+                            "rir_confidence": 0,
+                            "value": "GRHA UNILEVER \nJL . BSD Boulevard Barat Green Office Park Kavling 3 \nBSD City Sampora Cisauk \nKab . Tangerang Banten",
+                            "type": "string"
+                        },
+                        {
+                            "category": "datapoint",
+                            "schema_id": "sender_vat_id",
+                            "rir_confidence": 0,
+                            "value": "04002600519887703",
+                            "type": "string"
+                        }
+                    ]
+                },
+                {
+                    "category": "section",
+                    "schema_id": "Other_section",
+                    "children": []
+                },
+                {
+                    "category": "section",
+                    "schema_id": "line_items_section",
+                    "children": [
+                        {
+                            "category": "multivalue",
+                            "schema_id": "line_items",
+                            "children": [
+                                {
+                                    "category": "tuple",
+                                    "schema_id": "line_item",
+                                    "children": [
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_code",
+                                            "rir_confidence": null,
+                                            "value": "65783339",
+                                            "type": "string"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_description",
+                                            "rir_confidence": null,
+                                            "value": "ROYCO FDS BEEF RL 720X7.5G",
+                                            "type": "string"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_quantity",
+                                            "rir_confidence": null,
+                                            "value": "186",
+                                            "type": "number"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_uom",
+                                            "rir_confidence": null,
+                                            "value": "CS",
+                                            "type": "string"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_amount_base",
+                                            "rir_confidence": null,
+                                            "value": "",
+                                            "type": "number"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_amount",
+                                            "rir_confidence": null,
+                                            "value": "235627",
+                                            "type": "number"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_total_base",
+                                            "rir_confidence": null,
+                                            "value": "",
+                                            "type": "number"
+                                        },
+                                        {
+                                            "category": "datapoint",
+                                            "schema_id": "item_amount_total",
+                                            "rir_confidence": null,
+                                            "value": "43826548",
+                                            "type": "number"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "automated": false,
+            "modified_at": "2026-12-18T06:51:09.542865Z",
+            "assigned_at": "2026-12-18T06:51:09.542865Z"
+        }
+    ]
+}

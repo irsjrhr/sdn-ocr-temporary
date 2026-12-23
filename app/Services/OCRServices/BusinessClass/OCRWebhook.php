@@ -38,9 +38,11 @@ class OCRWebhook implements InterfaceBusiness
                 $DTOParameter->includePdf
             );
 
-            // 2. Simpan Clean JSON ke lokal sementara, lalu Upload ke MinIO (menggunakan Adapter OCR)
+            // 2. Simpan Clean JSON ke lokal sementara, lalu Upload ke local storage
             $businessUnit = $DTOParameter->sourceType ?? 'unknown';
-            $jsonFilename = $cleanData->documentFileName . '.json';
+            $jsonFilename = str_ends_with($cleanData->documentFileName, '.json')
+                ? $cleanData->documentFileName
+                : $cleanData->documentFileName . '.json';
             $sourceFileLocal = 'webhook-data/' . $businessUnit . '/' . $jsonFilename;
 
             // Simpan lokal sementara (seperti di OCRBusiness asli)
