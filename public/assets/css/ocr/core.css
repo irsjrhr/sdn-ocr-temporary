@@ -1,0 +1,51 @@
+/* Styling untuk loading overlay yang melayang di atas container */
+.table-responsive {
+    position: relative;
+    min-height: 250px;
+}
+
+.load_async_overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 0.75rem;
+}
+
+.load_async_overlay i {
+    font-size: 2.25rem;
+    color: #4f46e5;
+    margin-bottom: 0.5rem;
+}
+
+.load_async_overlay span {
+    font-weight: 600;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+.w-px-300 {
+    width: 300px;
+    max-width: 90vw;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.ocr-card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ocr-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}

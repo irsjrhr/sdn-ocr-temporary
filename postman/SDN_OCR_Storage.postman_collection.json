@@ -1,0 +1,542 @@
+{
+	"info": {
+		"_postman_id": "a7d4e8c2-9b1f-4e3a-8c5d-202612230001",
+		"name": "SDN OCR Storage",
+		"description": "Postman collection untuk testing Webhook OCR (local storage + auto-versioning), Autentikasi Statis, dan Storage Explorer.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8003",
+			"type": "string"
+		},
+		{
+			"key": "csrf_token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Webhook & API",
+			"item": [
+				{
+					"name": "API Root",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "OCR Webhook - ULI (Create / v1)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "source-type",
+								"value": "ULI",
+								"description": "Wajib: Business Unit (misal ULI atau JTI)"
+							},
+							{
+								"key": "include-pdf",
+								"value": "false",
+								"description": "Opsional: true/false (default false)"
+							},
+							{
+								"key": "X-SDN-TRANSACTION-ID",
+								"value": "{{$guid}}",
+								"description": "Opsional: ID transaksi unik"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"pagination\": {\n        \"total\": 1,\n        \"total_pages\": 1,\n        \"next\": null,\n        \"previous\": null\n    },\n    \"results\": [\n        {\n            \"url\": \"\",\n            \"status\": \"exported\",\n            \"arrived_at\": \"2026-12-23T10:00:00.000000Z\",\n            \"exported_at\": \"2026-12-23T10:00:05.000000Z\",\n            \"export_failed_at\": null,\n            \"document\": {\n                \"url\": \"\",\n                \"file_name\": \"INV-TEST-2026-001.pdf\",\n                \"file\": \"https://example.com/sample/INV-TEST-2026-001.pdf\"\n            },\n            \"content\": [\n                {\n                    \"category\": \"section\",\n                    \"schema_id\": \"invoice_details_section\",\n                    \"children\": [\n                        {\n                            \"category\": \"datapoint\",\n                            \"schema_id\": \"invoice_id\",\n                            \"rir_confidence\": 0.99,\n                            \"value\": \"INV-TEST-2026-001\",\n                            \"type\": \"string\"\n                        },\n                        {\n                            \"category\": \"datapoint\",\n                            \"schema_id\": \"total_amount\",\n                            \"rir_confidence\": 0.98,\n                            \"value\": \"1500000\",\n                            \"type\": \"number\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhook",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhook"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "OCR Webhook - ULI (Kirim Ulang / Auto Versioning v2)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "source-type",
+								"value": "ULI"
+							},
+							{
+								"key": "include-pdf",
+								"value": "false"
+							},
+							{
+								"key": "X-SDN-TRANSACTION-ID",
+								"value": "{{$guid}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"pagination\": {\n        \"total\": 1,\n        \"total_pages\": 1,\n        \"next\": null,\n        \"previous\": null\n    },\n    \"results\": [\n        {\n            \"url\": \"\",\n            \"status\": \"re_exported_v2\",\n            \"arrived_at\": \"2026-12-23T10:05:00.000000Z\",\n            \"exported_at\": \"2026-12-23T10:05:05.000000Z\",\n            \"export_failed_at\": null,\n            \"document\": {\n                \"url\": \"\",\n                \"file_name\": \"INV-TEST-2026-001.pdf\",\n                \"file\": \"https://example.com/sample/INV-TEST-2026-001.pdf\"\n            },\n            \"content\": [\n                {\n                    \"category\": \"section\",\n                    \"schema_id\": \"invoice_details_section\",\n                    \"children\": [\n                        {\n                            \"category\": \"datapoint\",\n                            \"schema_id\": \"invoice_id\",\n                            \"rir_confidence\": 0.99,\n                            \"value\": \"INV-TEST-2026-001\",\n                            \"type\": \"string\"\n                        },\n                        {\n                            \"category\": \"datapoint\",\n                            \"schema_id\": \"total_amount\",\n                            \"rir_confidence\": 0.99,\n                            \"value\": \"1750000\",\n                            \"type\": \"number\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhook",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhook"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "OCR Webhook - JTI",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "source-type",
+								"value": "JTI"
+							},
+							{
+								"key": "include-pdf",
+								"value": "false"
+							},
+							{
+								"key": "X-SDN-TRANSACTION-ID",
+								"value": "{{$guid}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"pagination\": {\n        \"total\": 1,\n        \"total_pages\": 1,\n        \"next\": null,\n        \"previous\": null\n    },\n    \"results\": [\n        {\n            \"url\": \"\",\n            \"status\": \"exported\",\n            \"arrived_at\": \"2026-12-23T10:10:00.000000Z\",\n            \"exported_at\": \"2026-12-23T10:10:05.000000Z\",\n            \"export_failed_at\": null,\n            \"document\": {\n                \"url\": \"\",\n                \"file_name\": \"INV-JTI-TEST-001.pdf\",\n                \"file\": \"https://example.com/sample/INV-JTI-TEST-001.pdf\"\n            },\n            \"content\": [\n                {\n                    \"category\": \"section\",\n                    \"schema_id\": \"invoice_details_section\",\n                    \"children\": [\n                        {\n                            \"category\": \"datapoint\",\n                            \"schema_id\": \"invoice_id\",\n                            \"rir_confidence\": 0.99,\n                            \"value\": \"INV-JTI-TEST-001\",\n                            \"type\": \"string\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhook",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhook"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "OCR Webhook - Error Test (Missing source-type)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"results\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhook",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhook"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Testing Upload OCR (Sample JSON)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/testing_upload_ocr?bu=ULI",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"testing_upload_ocr"
+							],
+							"query": [
+								{
+									"key": "bu",
+									"value": "ULI"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Auth (Static Session)",
+			"item": [
+				{
+					"name": "Get Login Page (Ambil CSRF Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const html = pm.response.text();",
+									"const match = html.match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+									"if (match && match[1]) {",
+									"    pm.collectionVariables.set('csrf_token', match[1]);",
+									"    console.log('CSRF Token updated:', match[1]);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (admin / admin123)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-CSRF-TOKEN",
+								"value": "{{csrf_token}}"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf_token}}",
+									"type": "text"
+								},
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-CSRF-TOKEN",
+								"value": "{{csrf_token}}"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf_token}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Storage Explorer (Perlu Login)",
+			"item": [
+				{
+					"name": "List Business Units (Async)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Requested-With",
+								"value": "XMLHttpRequest"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocr/storage/async?view_mode=grid&limit=100",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocr",
+								"storage",
+								"async"
+							],
+							"query": [
+								{
+									"key": "view_mode",
+									"value": "grid"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Files BU ULI (Async + Filter)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Requested-With",
+								"value": "XMLHttpRequest"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocr/storage/ULI/async?search=&startDate=&endDate=&sorting_keyword=last_modified|DESC&view_mode=table&limit=100&page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocr",
+								"storage",
+								"ULI",
+								"async"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": ""
+								},
+								{
+									"key": "startDate",
+									"value": ""
+								},
+								{
+									"key": "endDate",
+									"value": ""
+								},
+								{
+									"key": "sorting_keyword",
+									"value": "last_modified|DESC"
+								},
+								{
+									"key": "view_mode",
+									"value": "table"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Preview File (Latest)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/ocr/storage-preview?path=ULI/3043903544.json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocr",
+								"storage-preview"
+							],
+							"query": [
+								{
+									"key": "path",
+									"value": "ULI/3043903544.json"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Preview File (Specific Version v1)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/ocr/storage-preview?path=ULI/3043903544.json&version=v1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocr",
+								"storage-preview"
+							],
+							"query": [
+								{
+									"key": "path",
+									"value": "ULI/3043903544.json"
+								},
+								{
+									"key": "version",
+									"value": "v1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Download BU ZIP (ULI)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/ocr/storage-download-bu/ULI",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocr",
+								"storage-download-bu",
+								"ULI"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

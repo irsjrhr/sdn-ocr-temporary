@@ -1,0 +1,33 @@
+/**
+ * ==============================================================================
+ * SYNCBOARD - MASTER STYLESHEET ENTRYPOINT (MODULAR ARCHITECTURE)
+ * Location: /assets/css/styles.css
+ * ==============================================================================
+ * This master stylesheet aggregates all specialized CSS modules.
+ * Individual partials are maintainable, isolated, and domain-scoped:
+ * 
+ * 1.  variables.css   - Root variables, fonts, colors, base utilities
+ * 2.  layout.css      - Dual sidebar system (Rail + Panel), top navbar & breakpoints
+ * 3.  components.css  - Avatars, status badges, view tabs, categories & team lists
+ * 4.  kanban.css      - Kanban columns, task cards, draggable styles & tag badges
+ * 5.  calendar.css    - Calendar cells, timeline scheduler & interactive Gantt view
+ * 6.  splash.css      - Split-curtain splash screen, progress bar & stuck bypass handler
+ * 7.  docs.css        - Documentation card styles, file type icons & action buttons
+ * 8.  chat.css        - Workspace messages, chat bubbles & code snippet highlight
+ * 9.  auth.css        - 2-Column split curtain login, OTP verification & carousel
+ * 10. sla.css         - SLA tracking indicators, countdown matrices & pulse effects
+ * 11. board.css       - Whiteboard Studio, sketching canvas, sticky notes & relations
+ * ==============================================================================
+ */
+
+@import url('variables.css');
+@import url('layout.css');
+@import url('components.css');
+@import url('kanban.css');
+@import url('calendar.css');
+@import url('splash.css');
+@import url('docs.css');
+@import url('chat.css');
+@import url('auth.css');
+@import url('sla.css');
+@import url('board.css');

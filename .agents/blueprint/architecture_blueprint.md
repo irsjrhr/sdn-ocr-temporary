@@ -1,0 +1,47 @@
+# Architecture Blueprint — SDN OCR Storage
+
+## 1. Gambaran Umum
+`sdn-ocr-storage` adalah aplikasi Laravel untuk menerima webhook hasil OCR (Nanonets), menyimpannya ke **local filesystem storage** lengkap dengan **auto-versioning**, serta menampilkannya melalui antarmuka **Storage Explorer** yang dilindungi autentikasi sesi statis.
+
+## 2. Alur Utama (End-to-End Flow)
+
+```text
+Third-Party (Nanonets)
+   │  POST /api/v1/webhook (tanpa API key)
+   │  Header wajib: source-type (atau X-SDN-BU)
+   ▼
+OcrController::store()
+   ▼
+OCRFacade::OCRWebhook() [Zona Synchronous]
+   ├── RequestValidation::validate()
+   ├── Logging::logReceived()
+   ├── JobAsync::dispatch(OCRWebhook::class, $dto)
+   └── Return HTTP 200 {"status": "Accepted", "transaction-id": "..."}
+   ▼
+OCRWebhook::process() [Zona Background / Async]
+   ├── NanonetsParserFacade::parseWebhook()
+   ├── Tulis sementara ke storage/app/webhook-data/{BU}/{filename}.json
+   ├── WebhookMinioService::uploadWebhookJsonToMinio()
+   │      └── LocalOcrStorageService::uploadFile()
+   │             ├── Jika file sudah ada -> arsipkan ke .versions/{filename}/vN_{filename}
+   │             └── Simpan file terbaru di storage/app/ocr-storage/{BU}/{filename}
+   └── Hapus file sementara
+   ▲
+   │  GET /ocr/storage & /ocr/storage/{business_unit} (dilindungi StaticAuthMiddleware)
+Browser / User (Login via AuthController)
+```
+
+## 3. Komponen Utama
+- **Controllers:**
+  - `app/Http/Controllers/AuthController.php` — Login/logout berbasis array statis (`STATIC_USERS`) + session `ocr_auth_user`.
+  - `app/Http/Controllers/OcrController.php` — Endpoint webhook, testing upload, halaman Storage Explorer, preview, dan download (single/multi/BU ZIP).
+- **Middleware:**
+  - `app/Http/Middleware/StaticAuthMiddleware.php` (alias `static.auth`) — Proteksi route web `/ocr/*`.
+- **Services:**
+  - `app/Services/LocalOcrStorageService.php` — Operasi direktori/file lokal, auto-versioning `.versions/`, regex search, date range filter, sorting, dan pagination.
+  - `app/Services/OCRServices/*` — Pipeline validasi, parsing Nanonets, logging, dan penyimpanan webhook.
+- **Views & Assets:**
+  - `resources/views/auth/login.blade.php` — Halaman login.
+  - `resources/views/layouts/sidebar.blade.php` — Dual sidebar (rail utama hanya menu `Storage`; panel kedua palet hijau).
+  - `resources/views/ocr/storage/*` — View utama dan partial `*_async.blade.php`.
+  - `public/assets/js/ocr/core.js` — Controller AJAX filter, sorting, pagination, dan toggle Grid/Table view.

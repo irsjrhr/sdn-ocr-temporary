@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Services\OCRServices\BusinessClass;
+
+use App\Services\Core\InterfaceBusiness;
+use App\Services\Core\Logging;
+use App\Services\OCRServices\DTO\OCRWebhookDTO;
+use App\Services\OCRServices\Nanonets\NanonetsParserFacade;
+use App\Services\OCRServices\UtilityClass\UsageStateTracker;
+use App\Services\OCRServices\UtilityClass\WebhookMinioService;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+
+class OCRWebhook implements InterfaceBusiness
+{
+    public function __construct(
+        private readonly WebhookMinioService $minioService,
+        private readonly Logging $logging,
+        private readonly NanonetsParserFacade $nanonetsParser,
+        private readonly UsageStateTracker $usageState
+    ) {}
+
+    /**
+     * @param  OCRWebhookDTO  $DTOParameter
+     */
+    public function process($DTOParameter, ?string $queueJobId = null): void
+    {
+        $startTime = now();
+        $webhookLog = $this->logging->logBackgroundStart($DTOParameter->sourceType, $DTOParameter->transactionId, $queueJobId);
+
+        try {
+            Log::info('OCRFacade: Memulai proses Webhook untuk Transaction ID: '.$DTOParameter->transactionId);
+
+            // 1. Serahkan tugas membedah JSON mentah Nanonets ke Nested Facade
+            $cleanData = $this->nanonetsParser->parseWebhook(
+                $DTOParameter->body,
+                $DTOParameter->sourceType ?? 'unknown',
+                $DTOParameter->includePdf
+            );
+
+            // 2. Simpan Clean JSON ke lokal sementara, lalu Upload ke MinIO (menggunakan Adapter OCR)
+            $businessUnit = $DTOParameter->sourceType ?? 'unknown';
+            $jsonFilename = $cleanData->documentFileName.'.json';
+            $sourceFileLocal = 'webhook-data/'.$businessUnit.'/'.$jsonFilename;
+
+            // Simpan lokal sementara (seperti di OCRBusiness asli)
+            File::ensureDirectoryExists(storage_path('app/webhook-data/'.$businessUnit));
+            File::put(storage_path('app/'.$sourceFileLocal), json_encode($cleanData->transformedPayload));
+
+            // Upload
+            $this->minioService->uploadWebhookJsonToMinio($sourceFileLocal, $businessUnit, $jsonFilename);
+            Log::info('OCRBusiness: JSON berhasil disimpan ke MinIO via WebhookMinioService.');
+
+            // Hapus lokal
+            File::delete(storage_path('app/'.$sourceFileLocal));
+
+            // 3. Catat Metrik Penggunaan (Webhook Hits)
+            $this->usageState->recordUsage($DTOParameter->transactionId, 1);
+
+            $this->logging->logBackgroundComplete(
+                $webhookLog,
+                $startTime,
+                'Completed',
+                'Webhook diproses dan disimpan ke MinIO',
+                json_encode($cleanData->transformedPayload)
+            );
+        } catch (\Throwable $e) {
+            $this->logging->logBackgroundComplete($webhookLog, $startTime, 'Failed', $e->getMessage());
+            throw $e;
+        }
+    }
+}

@@ -1,0 +1,553 @@
+/**
+ * ==============================================================================
+ * SYNCBOARD DESIGN SYSTEM - DUAL SIDEBAR & TOP NAVBAR LAYOUT
+ * Location: /assets/css/layout.css
+ * ==============================================================================
+ */
+
+/* -------------------------------------------------------------------------- */
+/* 1. PRIMARY FAR-LEFT RAIL SIDEBAR (DARK NAVY / BLUE)                        */
+/* -------------------------------------------------------------------------- */
+.sidebar-rail {
+    width: 72px;
+    min-width: 72px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    z-index: 1045;
+    background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform var(--transition-fast);
+}
+
+.brand-rail-logo .rail-logo-box {
+    width: 40px;
+    height: 40px;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(147, 197, 253, 0.3);
+}
+
+.brand-rail-logo .rail-wms-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    text-transform: uppercase;
+}
+
+.rail-brand-icon {
+    width: 42px;
+    height: 42px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.rail-brand-icon:hover {
+    transform: scale(1.05);
+}
+
+.rail-item {
+    width: 100%;
+    min-height: 50px;
+    padding: 8px 4px;
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: all var(--transition-fast);
+    font-size: 11px;
+    line-height: 1.15;
+}
+
+.rail-item i {
+    font-size: 1.1rem !important;
+    color: inherit !important;
+}
+
+.rail-item .rail-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: inherit !important;
+}
+
+.rail-item:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff !important;
+}
+
+.rail-item.active {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. SECONDARY PANEL SIDEBAR (GREEN PALETTE)                                 */
+/* -------------------------------------------------------------------------- */
+.sidebar,
+.sidebar-sub {
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%) !important;
+    border-right: 1px solid #86efac !important;
+    color: #052e16;
+    transition: transform var(--transition-fast);
+}
+
+.sidebar-header {
+    min-height: 64px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(22, 101, 52, 0.2) !important;
+}
+
+.sidebar-sub .sidebar-header h6 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #052e16;
+    line-height: 1.25;
+}
+
+.sidebar-sub .sidebar-header .sidebar-subtitle {
+    font-size: 11.5px;
+    color: #166534;
+    line-height: 1.3;
+}
+
+.sidebar-sub .menu-section-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #166534 !important;
+}
+
+.sidebar-sub .nav-link {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #052e16 !important;
+    padding: 9px 12px !important;
+    border-radius: 10px;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+
+.sidebar-sub .nav-link i {
+    width: 18px;
+    text-align: center;
+    font-size: 13.5px;
+    color: #15803d;
+    transition: color var(--transition-fast);
+}
+
+.sidebar-sub .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.55);
+    color: #052e16 !important;
+}
+
+.sidebar-sub .nav-link:hover i {
+    color: #052e16;
+}
+
+.sidebar-sub .nav-link.active {
+    background: linear-gradient(135deg, #15803d, #166534) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28);
+}
+
+.sidebar-sub .nav-link.active i {
+    color: #86efac !important;
+}
+
+.sidebar-sub .nav-link.active span {
+    color: #ffffff !important;
+}
+
+.sidebar-sub .nav-link.active .badge {
+    background-color: #bbf7d0 !important;
+    color: #14532d !important;
+}
+
+.sidebar-sub .sidebar-footer {
+    padding: 12px 16px;
+    background-color: rgba(34, 197, 94, 0.18) !important;
+    border-top: 1px solid rgba(22, 101, 52, 0.2) !important;
+}
+
+.sidebar-sub .sidebar-footer .footer-warehouse-icon {
+    background-color: #14532d !important;
+    color: #86efac !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2B. GLOBAL PAGE HEADER (.project-header) - FUTURISTIC CYBER STANDARD       */
+/* -------------------------------------------------------------------------- */
+.project-header {
+    position: relative;
+    overflow: visible;
+    z-index: 20;
+    background-color: #090d16 !important;
+    background-image:
+        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.24), transparent 48%),
+        radial-gradient(circle at 12% 90%, rgba(16, 185, 129, 0.14), transparent 42%),
+        linear-gradient(135deg, #060a14 0%, #0f172a 55%, #111c33 100%) !important;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.28) !important;
+    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.18);
+    color: #f8fafc;
+}
+
+.project-header .dropdown-menu {
+    z-index: 1055;
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+}
+
+.project-header .dropdown-menu .form-label,
+.project-header .dropdown-menu .text-dark {
+    color: #0f172a !important;
+}
+
+.project-header .dropdown-menu .text-muted,
+.project-header .dropdown-menu .text-secondary {
+    color: #64748b !important;
+}
+
+.project-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.project-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+.project-header .project-title,
+.project-header h1,
+.project-header h2,
+.project-header .text-dark:not(.badge) {
+    color: #f8fafc !important;
+}
+
+.project-header .text-muted,
+.project-header .text-secondary {
+    color: #cbd5e1 !important;
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 1042;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+.workspace-selector {
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background-color var(--transition-fast);
+}
+
+.workspace-selector:hover {
+    background-color: #f8fafc;
+}
+
+.workspace-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.workspace-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Section Header */
+.section-header {
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--text-muted) !important;
+}
+
+/* Nav Item List */
+.nav-list {
+    gap: 3px;
+}
+
+.nav-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary) !important;
+    padding: 7px 10px !important;
+    border-radius: 8px;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary) !important;
+}
+
+.nav-link.active {
+    background-color: transparent;
+    color: var(--text-primary) !important;
+}
+
+.nav-link .icon {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* Submenu Arrow Animation */
+.submenu-arrow {
+    transition: transform var(--transition-fast);
+}
+
+.has-submenu.open .submenu-arrow {
+    transform: rotate(180deg);
+}
+
+.submenu {
+    display: none;
+}
+
+.has-submenu.open .submenu {
+    display: block;
+}
+
+.submenu-link {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+
+.submenu-link:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+}
+
+.submenu-link.active {
+    background-color: #ffffff;
+    color: var(--text-primary) !important;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px #e2e8f0;
+}
+
+/* Submenu Badge Icons matching Mockup */
+.badge-icon-sm {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: white;
+}
+
+.badge-company {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.badge-ecommerce {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+}
+
+.badge-landing {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. TOP NAVBAR                                                              */
+/* -------------------------------------------------------------------------- */
+.top-navbar {
+    height: 64px;
+}
+
+.btn-nav-icon {
+    width: 38px;
+    height: 38px;
+    color: var(--text-secondary);
+}
+
+.user-profile-menu {
+    padding: 3px 12px 3px 4px !important;
+    border: 1px solid var(--border-color);
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all var(--transition-fast);
+}
+
+.user-profile-menu:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.user-profile-menu img {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. RESPONSIVE SIDEBAR BREAKPOINTS                                          */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .sidebar-rail {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 68px;
+        min-width: 68px;
+        height: 100dvh;
+        z-index: 1055;
+        transform: translateX(-100%);
+    }
+
+    .sidebar-rail.show {
+        transform: translateX(0);
+    }
+
+    .sidebar,
+    .sidebar-sub {
+        position: fixed;
+        left: 68px;
+        top: 0;
+        width: 250px;
+        min-width: 250px;
+        max-width: calc(100vw - 68px);
+        height: 100dvh;
+        z-index: 1050;
+        transform: translateX(calc(-100% - 68px));
+        box-shadow: 10px 0 25px rgba(15, 23, 42, 0.16);
+    }
+
+    .sidebar.show,
+    .sidebar-sub.show {
+        transform: translateX(0);
+    }
+
+    .border-start-md {
+        border-left: none !important;
+        border-top: 1px solid var(--border-color);
+        padding-top: 1rem;
+    }
+
+    /* Extra bottom spacing when Scanner mobile quick-nav is active */
+    body.module-scanner .main-content {
+        padding-bottom: 72px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sidebar-rail {
+        width: 60px;
+        min-width: 60px;
+    }
+
+    .sidebar,
+    .sidebar-sub {
+        left: 60px;
+        max-width: calc(100vw - 60px);
+        transform: translateX(calc(-100% - 60px));
+    }
+}
+
+@media (min-width: 992px) {
+    .border-start-md {
+        border-left: 1px solid var(--border-color) !important;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. SCANNER MOBILE QUICK-NAVIGATION BAR (< 992px)                           */
+/* -------------------------------------------------------------------------- */
+.scanner-mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1035;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 6px 10px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+}
+
+.scanner-mobile-nav .scanner-mob-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    transition: all var(--transition-fast);
+}
+
+.scanner-mobile-nav .scanner-mob-link i {
+    font-size: 1rem;
+}
+
+.scanner-mobile-nav .scanner-mob-link.active {
+    background-color: #eef2ff;
+    color: #4338ca;
+    font-weight: 700;
+}
+
+.scanner-mobile-nav .scanner-mob-link.active-in {
+    background-color: #ecfdf5;
+    color: #047857;
+    font-weight: 700;
+}
+
+.scanner-mobile-nav .scanner-mob-link.active-out {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    font-weight: 700;
+}
