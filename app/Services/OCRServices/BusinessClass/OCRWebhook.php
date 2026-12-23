@@ -29,7 +29,7 @@ class OCRWebhook implements InterfaceBusiness
         $webhookLog = $this->logging->logBackgroundStart($DTOParameter->sourceType, $DTOParameter->transactionId, $queueJobId);
 
         try {
-            Log::info('OCRFacade: Memulai proses Webhook untuk Transaction ID: '.$DTOParameter->transactionId);
+            Log::info('OCRFacade: Memulai proses Webhook untuk Transaction ID: ' . $DTOParameter->transactionId);
 
             // 1. Serahkan tugas membedah JSON mentah Nanonets ke Nested Facade
             $cleanData = $this->nanonetsParser->parseWebhook(
@@ -40,19 +40,19 @@ class OCRWebhook implements InterfaceBusiness
 
             // 2. Simpan Clean JSON ke lokal sementara, lalu Upload ke MinIO (menggunakan Adapter OCR)
             $businessUnit = $DTOParameter->sourceType ?? 'unknown';
-            $jsonFilename = $cleanData->documentFileName.'.json';
-            $sourceFileLocal = 'webhook-data/'.$businessUnit.'/'.$jsonFilename;
+            $jsonFilename = $cleanData->documentFileName . '.json';
+            $sourceFileLocal = 'webhook-data/' . $businessUnit . '/' . $jsonFilename;
 
             // Simpan lokal sementara (seperti di OCRBusiness asli)
-            File::ensureDirectoryExists(storage_path('app/webhook-data/'.$businessUnit));
-            File::put(storage_path('app/'.$sourceFileLocal), json_encode($cleanData->transformedPayload));
+            File::ensureDirectoryExists(storage_path('app/webhook-data/' . $businessUnit));
+            File::put(storage_path('app/' . $sourceFileLocal), json_encode($cleanData->transformedPayload));
 
             // Upload
             $this->minioService->uploadWebhookJsonToMinio($sourceFileLocal, $businessUnit, $jsonFilename);
             Log::info('OCRBusiness: JSON berhasil disimpan ke MinIO via WebhookMinioService.');
 
             // Hapus lokal
-            File::delete(storage_path('app/'.$sourceFileLocal));
+            // File::delete(storage_path('app/'.$sourceFileLocal));
 
             // 3. Catat Metrik Penggunaan (Webhook Hits)
             $this->usageState->recordUsage($DTOParameter->transactionId, 1);
