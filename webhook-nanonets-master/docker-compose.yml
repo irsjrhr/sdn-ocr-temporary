@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  webhook-service:
+    build: .
+    container_name: webhook_service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./sql_app.db:/app/sql_app.db
+    env_file:
+      - .env
+    restart: unless-stopped

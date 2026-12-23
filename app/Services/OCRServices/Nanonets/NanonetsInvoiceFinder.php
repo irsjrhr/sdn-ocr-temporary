@@ -6,13 +6,19 @@ class NanonetsInvoiceFinder
 {
     public function findInvoiceNumber(array $body): string
     {
-        // 1. Format payload sederhana / mock
+        // 1. Format payload Nanonets mentah (result[].prediction[] -> label "Invoice_Number")
+        [, $invoiceNumber] = NanonetsPayloadHelper::getFieldPredictionValue($body, 'Invoice_Number');
+        if ($invoiceNumber !== '') {
+            return $invoiceNumber;
+        }
+
+        // 2. Format payload sederhana / mock
         $simple = $body['extracted_fields']['invoice_number'] ?? null;
         if (is_string($simple) && trim($simple) !== '') {
             return trim($simple);
         }
 
-        // 2. Format payload Nanonets (results[].content[] -> datapoint invoice_id / invoice_number)
+        // 3. Format payload yang sudah ter-transform (results[].content[] -> invoice_id)
         if (! empty($body['results']) && is_array($body['results'])) {
             $firstResult = $body['results'][0] ?? [];
             $found = $this->findInContent($firstResult['content'] ?? []);
@@ -20,13 +26,21 @@ class NanonetsInvoiceFinder
                 return $found;
             }
 
-            // 3. Fallback ke nama file dokumen di payload Nanonets
             $fileName = $firstResult['document']['file_name'] ?? null;
             if (is_string($fileName) && trim($fileName) !== '') {
                 $stem = pathinfo($fileName, PATHINFO_FILENAME);
                 if ($stem !== '') {
                     return $stem;
                 }
+            }
+        }
+
+        // 4. Fallback ke input filename dari Nanonets (misal "3043903545.pdf")
+        $inputFile = NanonetsPayloadHelper::getResultValue($body, 'input');
+        if (is_string($inputFile) && trim($inputFile) !== '') {
+            $stem = pathinfo(trim($inputFile), PATHINFO_FILENAME);
+            if ($stem !== '') {
+                return $stem;
             }
         }
 

@@ -100,14 +100,21 @@
                     <small class="text-white-50 font-mono" id="modalPreviewMeta"></small>
                 </div>
                 <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="modalCopyJsonBtn" class="btn btn-sm btn-outline-light d-none">
+                        <i class="fa-regular fa-copy me-1"></i> Copy JSON
+                    </button>
                     <a href="#" id="modalPreviewDownloadBtn" class="btn btn-sm btn-primary">
                         <i class="fa-solid fa-download me-1"></i> Download
                     </a>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
             </div>
-            <div class="modal-body p-0 bg-light" style="height: 75vh;">
+            <div class="modal-body p-0 bg-light position-relative" style="height: 75vh; overflow: hidden;">
                 <iframe id="modalPreviewFrame" src="about:blank" class="w-100 h-100 border-0"></iframe>
+                <div id="modalPreviewJsonContainer" class="d-none w-100 h-100 overflow-auto p-3" style="background: #0f172a; color: #e2e8f0;">
+                    <div id="modalJsonSummary" class="mb-3 d-none"></div>
+                    <pre id="modalJsonPre" class="mb-0 p-3 rounded-3 font-mono" style="background: #020617; border: 1px solid rgba(148, 163, 184, 0.2); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;"></pre>
+                </div>
             </div>
         </div>
     </div>

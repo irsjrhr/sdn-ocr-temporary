@@ -3,9 +3,6 @@
 namespace App\Services\OCRServices\Nanonets;
 
 use App\Services\OCRServices\DTO\CleanNanonetsDataDTO;
-use App\Services\OCRServices\Nanonets\NanonetsInvoiceFinder;
-use App\Services\OCRServices\Nanonets\NanonetsUrlExtractor;
-use App\Services\OCRServices\Nanonets\PayloadTransformer;
 use App\Services\OCRServices\UtilityClass\WebhookFileNaming;
 
 class NanonetsParserFacade
@@ -19,17 +16,21 @@ class NanonetsParserFacade
 
     public function parseWebhook(array $rawBody, string $sourceType, bool $includePdf): CleanNanonetsDataDTO
     {
-        // 1. Ekstrak data krusial dari JSON mentah Nanonets
+        // 1. Ekstrak nomor invoice dan URL dokumen dari payload Nanonets
         $rawInvoice = $this->invoiceFinder->findInvoiceNumber($rawBody);
         $originalUrl = $this->urlExtractor->extractOriginalUrl($rawBody);
 
-        // 2. Tentukan nama file yang aman
+        // 2. Tentukan nama file yang aman (mengikuti pola webhook-nanonets-master)
         $fileStem = $this->fileNaming->generateFileStem($sourceType, $rawInvoice);
-        
-        $documentFileName = $includePdf ? $fileStem . '.pdf' : $fileStem . '_data.json';
+        $documentFileName = $includePdf ? $fileStem . '.pdf' : $fileStem . '.json';
 
-        // 3. Rombak payload jadi rapi
-        $cleanPayload = $this->transformer->buildCleanPayload($rawBody, $documentFileName, $originalUrl);
+        $inputFileName = NanonetsPayloadHelper::getResultValue($rawBody, 'input');
+        $innerDocumentName = $includePdf
+            ? $fileStem . '.pdf'
+            : (is_string($inputFileName) && trim($inputFileName) !== '' ? trim($inputFileName) : $fileStem . '.pdf');
+
+        // 3. Transform payload ke struktur export standar
+        $cleanPayload = $this->transformer->buildCleanPayload($rawBody, $innerDocumentName, $originalUrl);
 
         return new CleanNanonetsDataDTO($cleanPayload, $documentFileName, $originalUrl);
     }

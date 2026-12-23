@@ -347,6 +347,69 @@
             toggleMakeZipBtn();
         });
 
+        function highlightJsonHtml(jsonObj) {
+            let formatted = JSON.stringify(jsonObj, null, 2);
+            let escaped = formatted
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'color: #f59e0b;'; // number
+                if (/^"/.test(match)) {
+                    cls = /:$/.test(match) ? 'color: #38bdf8; font-weight: 600;' : 'color: #86efac;';
+                } else if (/true|false/.test(match)) {
+                    cls = 'color: #c084fc;';
+                } else if (/null/.test(match)) {
+                    cls = 'color: #94a3b8;';
+                }
+                return '<span style="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function buildOcrSummaryHtml(data) {
+            let res = (data && Array.isArray(data.results) && data.results.length > 0) ? data.results[0] : null;
+            if (!res) return '';
+
+            let fields = {};
+            (res.content || []).forEach(function (sec) {
+                (sec.children || []).forEach(function (item) {
+                    if (item && item.schema_id && item.value !== undefined && item.value !== '') {
+                        fields[item.schema_id] = item.value;
+                    }
+                });
+            });
+
+            let docName = (res.document && res.document.file_name) ? res.document.file_name : (data.document_name || '-');
+            let docUrl = (res.document && res.document.file) ? res.document.file : (data.url || '');
+            let badges = [
+                { label: 'Invoice ID', val: fields.invoice_id || '-' },
+                { label: 'Order / PO', val: fields.order_id || '-' },
+                { label: 'Vendor', val: fields.sender_name || '-' },
+                { label: 'Total', val: fields.amount_total || '-' },
+                { label: 'Dokumen', val: docName }
+            ];
+
+            let html = '<div class="row g-2">';
+            badges.forEach(function (b) {
+                let safeVal = $('<div>').text(String(b.val)).html();
+                html += '<div class="col-6 col-md-4 col-lg"><div class="p-2 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(148,163,184,0.2);">' +
+                    '<div style="font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">' + b.label + '</div>' +
+                    '<div class="fw-semibold text-truncate font-mono" style="font-size: 12.5px; color: #f8fafc;" title="' + safeVal + '">' + safeVal + '</div>' +
+                    '</div></div>';
+            });
+            html += '</div>';
+
+            if (docUrl && docUrl !== 'https://dummy.url/file.pdf') {
+                let safeUrl = $('<div>').text(docUrl).html();
+                html += '<div class="mt-2 px-2 py-1 rounded-2 d-flex align-items-center justify-content-between gap-2" style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); font-size: 12px;">' +
+                    '<span class="text-truncate font-mono" style="color: #86efac;"><i class="fa-solid fa-link me-1"></i> ' + safeUrl + '</span>' +
+                    '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-success px-2 py-0 flex-shrink-0">Buka File</a>' +
+                    '</div>';
+            }
+
+            return html;
+        }
+
         $('.btn_modal_view').off('click').on('click', function () {
             let $el = $(this);
             let embedUrl = $el.data('embed-url');
@@ -354,13 +417,59 @@
             let name = $el.data('name');
             let version = $el.data('version');
             let size = $el.data('size');
-            let type = $el.data('type');
+            let type = String($el.data('type') || '').toUpperCase();
             let modified = $el.data('modified');
 
             $('#modalPreviewLabel').text(name + ' (' + version + ')');
             $('#modalPreviewMeta').text(type + ' • ' + size + ' • ' + modified);
             $('#modalPreviewDownloadBtn').attr('href', downloadUrl);
-            $('#modalPreviewFrame').attr('src', embedUrl);
+
+            let $frame = $('#modalPreviewFrame');
+            let $jsonBox = $('#modalPreviewJsonContainer');
+            let $jsonPre = $('#modalJsonPre');
+            let $jsonSummary = $('#modalJsonSummary');
+            let $copyBtn = $('#modalCopyJsonBtn');
+
+            if (type === 'JSON') {
+                $frame.addClass('d-none').attr('src', 'about:blank');
+                $jsonBox.removeClass('d-none');
+                $jsonSummary.addClass('d-none').empty();
+                $jsonPre.html('<span style="color:#94a3b8;"><i class="fas fa-spinner fa-spin me-1"></i> Memuat JSON...</span>');
+                $copyBtn.removeClass('d-none').prop('disabled', true);
+
+                fetch(embedUrl, { credentials: 'same-origin' })
+                    .then(function (res) { return res.text(); })
+                    .then(function (rawText) {
+                        try {
+                            let parsed = JSON.parse(rawText);
+                            let pretty = JSON.stringify(parsed, null, 2);
+                            let summaryHtml = buildOcrSummaryHtml(parsed);
+                            if (summaryHtml) {
+                                $jsonSummary.html(summaryHtml).removeClass('d-none');
+                            }
+                            $jsonPre.html(highlightJsonHtml(parsed));
+                            $copyBtn.prop('disabled', false).off('click').on('click', function () {
+                                navigator.clipboard.writeText(pretty).then(function () {
+                                    toast_toggle('success', 'JSON berhasil disalin!');
+                                });
+                            });
+                        } catch (e) {
+                            $jsonPre.text(rawText);
+                            $copyBtn.prop('disabled', false).off('click').on('click', function () {
+                                navigator.clipboard.writeText(rawText).then(function () {
+                                    toast_toggle('success', 'Teks berhasil disalin!');
+                                });
+                            });
+                        }
+                    })
+                    .catch(function () {
+                        $jsonPre.html('<span style="color:#f87171;">Gagal memuat isi JSON.</span>');
+                    });
+            } else {
+                $jsonBox.addClass('d-none');
+                $copyBtn.addClass('d-none');
+                $frame.removeClass('d-none').attr('src', embedUrl);
+            }
 
             let modal = new bootstrap.Modal(document.getElementById('modalPreviewDokumen'));
             modal.show();
