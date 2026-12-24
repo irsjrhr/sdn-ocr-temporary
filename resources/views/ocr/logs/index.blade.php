@@ -107,7 +107,12 @@
                     <h6 class="modal-title fw-bold mb-0" id="modalLogDetailLabel">Detail Webhook Log</h6>
                     <small class="text-white-50 font-mono" id="modalLogDetailMeta"></small>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btnCopyActiveLogJson" class="btn btn-sm btn-outline-light" disabled>
+                        <i class="fa-regular fa-copy me-1"></i> Copy JSON
+                    </button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
             </div>
             <div class="modal-body p-3" style="background: #0f172a; color: #e2e8f0; max-height: 75vh;">
                 <div id="modalLogDetailSummary" class="mb-3"></div>
@@ -120,6 +125,9 @@
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link py-1 fs-8" data-bs-toggle="pill" data-bs-target="#tabTransformed" type="button">Transformed Result</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-1 fs-8" data-bs-toggle="pill" data-bs-target="#tabLocalFileJson" type="button">Isi File JSON</button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link py-1 fs-8" data-bs-toggle="pill" data-bs-target="#tabResponseError" type="button">Response / Error</button>
@@ -137,6 +145,10 @@
                     </div>
                     <div class="tab-pane fade" id="tabTransformed">
                         <pre id="preTransformed" class="p-3 rounded-3 font-mono mb-0" style="background:#020617; font-size:12px; white-space:pre-wrap; word-break:break-word;"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabLocalFileJson">
+                        <div id="localFileStatusBanner" class="mb-2"></div>
+                        <pre id="preLocalFileJson" class="p-3 rounded-3 font-mono mb-0" style="background:#020617; font-size:12px; white-space:pre-wrap; word-break:break-word;"></pre>
                     </div>
                     <div class="tab-pane fade" id="tabResponseError">
                         <pre id="preResponseError" class="p-3 rounded-3 font-mono mb-0" style="background:#020617; font-size:12px; white-space:pre-wrap; word-break:break-word;"></pre>
@@ -234,12 +246,56 @@
             loadLogs($(this).data('page'));
         });
 
+        function copyTextToClipboard(text, label) {
+            if (!text || text === '(kosong)' || text === 'Memuat...') {
+                toast_toggle('warning', 'Tidak ada data JSON untuk disalin.');
+                return;
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(function () {
+                    toast_toggle('success', label + ' berhasil disalin!');
+                }).catch(function () {
+                    fallbackCopy(text, label);
+                });
+            } else {
+                fallbackCopy(text, label);
+            }
+        }
+
+        function fallbackCopy(text, label) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                toast_toggle('success', label + ' berhasil disalin!');
+            } catch (e) {
+                toast_toggle('error', 'Gagal menyalin ke clipboard.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        $('#btnCopyActiveLogJson').on('click', function () {
+            const $activeTabBtn = $('#logDetailTabs .nav-link.active');
+            const tabLabel = $activeTabBtn.text().trim() || 'JSON';
+            const targetSelector = $activeTabBtn.attr('data-bs-target');
+            const text = $(targetSelector).find('pre').text();
+            copyTextToClipboard(text, tabLabel);
+        });
+
         $(document).on('click', '.btn-view-log-detail', function () {
             const id = $(this).data('id');
             $('#modalLogDetailLabel').text('Detail Webhook Log #' + id);
             $('#modalLogDetailMeta').text('Memuat...');
             $('#modalLogDetailSummary').empty();
-            $('#preRequestPayload, #preHeaders, #preTransformed, #preResponseError, #preRawBody').text('Memuat...');
+            $('#btnCopyActiveLogJson').prop('disabled', true);
+            $('#localFileStatusBanner').empty();
+            $('#preRequestPayload, #preHeaders, #preTransformed, #preLocalFileJson, #preResponseError, #preRawBody').text('Memuat...');
 
             const modal = new bootstrap.Modal(document.getElementById('modalLogDetail'));
             modal.show();
@@ -247,6 +303,7 @@
             $.getJSON(detailBaseUrl + '/' + id)
                 .done(function (res) {
                     const d = res.data || {};
+                    $('#btnCopyActiveLogJson').prop('disabled', false);
                     $('#modalLogDetailMeta').text(
                         (d.execution_type || '-') + ' • ' + (d.source_type || '-') + ' • HTTP ' + (d.http_status || '-') + ' • ' + (d.execution_time_seconds ?? '-') + 's'
                     );
@@ -267,11 +324,25 @@
                         sender: d.sender_json,
                         user_agent: d.user_agent
                     }));
-                    $('#preTransformed').text(formatJson({
-                        document_file_name: d.document_file_name,
-                        document_file_url: d.document_file_url,
-                        transformed_payload: d.transformed_payload
-                    }));
+                    $('#preTransformed').text(formatJson(d.transformed_payload));
+                    if (d.local_file_exists) {
+                        $('#localFileStatusBanner').html(
+                            '<div class="px-2 py-1 rounded-2 fs-8 font-mono" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#86efac;">' +
+                            '<i class="fa-solid fa-file-circle-check me-1"></i> File ditemukan di storage lokal: ' + esc(d.local_file_path) +
+                            '</div>'
+                        );
+                        $('#preLocalFileJson').text(formatJson(d.local_file_content));
+                    } else if (d.document_file_name) {
+                        $('#localFileStatusBanner').html(
+                            '<div class="px-2 py-1 rounded-2 fs-8 font-mono" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fcd34d;">' +
+                            '<i class="fa-solid fa-triangle-exclamation me-1"></i> File tidak ditemukan di storage lokal (' + esc(d.local_file_path || d.document_file_name) + '), menampilkan transformed_payload dari DB.' +
+                            '</div>'
+                        );
+                        $('#preLocalFileJson').text(formatJson(d.transformed_payload));
+                    } else {
+                        $('#localFileStatusBanner').empty();
+                        $('#preLocalFileJson').text('(tidak ada file JSON terkait transaksi ini)');
+                    }
                     $('#preResponseError').text(formatJson({
                         http_status: d.http_status,
                         status: d.status,
