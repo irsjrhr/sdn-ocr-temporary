@@ -34,9 +34,22 @@ class PayloadTransformer
         [$totalConf, $totalVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Total_Amount');
         [$dueConf, $dueVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Due_Amount');
         [$currConf, $currVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Currency');
+        [$taxConf, $taxVal] = $this->findTaxPrediction($payload);
         [$vNameConf, $vNameVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Vendor_Name');
         [$vAddrConf, $vAddrVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Vendor_Address');
         [$vTaxConf, $vTaxVal] = NanonetsPayloadHelper::getFieldPredictionValue($payload, 'Vendor_Tax_ID');
+
+        $compactSub = $this->toCompactNumber($subVal);
+        $compactTotal = $this->toCompactNumber($totalVal);
+        $compactDue = $this->toCompactNumber($dueVal);
+        $compactTax = $this->toCompactNumber($taxVal);
+
+        if ($compactTax === '' && $compactSub !== '' && $compactTotal !== '' && is_numeric($compactSub) && is_numeric($compactTotal)) {
+            $diff = (int) $compactTotal - (int) $compactSub;
+            if ($diff >= 0) {
+                $compactTax = (string) $diff;
+            }
+        }
 
         $nowUtc = gmdate('Y-m-d\TH:i:s.u\Z');
 
@@ -66,7 +79,7 @@ class PayloadTransformer
                     'schema' => [
                         'url' => '',
                     ],
-                    'metadata' => (object) [],
+                    'metadata' => [],
                     'content' => [
                         [
                             'category' => 'section',
@@ -87,10 +100,10 @@ class PayloadTransformer
                             'category' => 'section',
                             'schema_id' => 'totals_section',
                             'children' => [
-                                $this->makeDatapoint('amount_total_base', $this->toCompactNumber($subVal), 'number', $subConf),
-                                $this->makeDatapoint('amount_total_tax', '', 'number', null),
-                                $this->makeDatapoint('amount_total', $this->toCompactNumber($totalVal), 'number', $totalConf),
-                                $this->makeDatapoint('amount_due', $this->toCompactNumber($dueVal), 'number', $dueConf),
+                                $this->makeDatapoint('amount_total_base', $compactSub, 'number', $subConf),
+                                $this->makeDatapoint('amount_total_tax', $compactTax, 'number', $taxConf),
+                                $this->makeDatapoint('amount_total', $compactTotal, 'number', $totalConf),
+                                $this->makeDatapoint('amount_due', $compactDue, 'number', $dueConf),
                                 $this->makeDatapoint('currency', $this->toCurrencyEnum($currVal), 'enum', $currConf),
                                 [
                                     'category' => 'multivalue',
@@ -214,6 +227,18 @@ class PayloadTransformer
         return $value;
     }
 
+    private function findTaxPrediction(array $payload): array
+    {
+        foreach (['Tax_Amount', 'Total_Tax', 'Tax', 'PPN', 'VAT_Amount', 'VAT'] as $label) {
+            [$conf, $val] = NanonetsPayloadHelper::getFieldPredictionValue($payload, $label);
+            if ($val !== '') {
+                return [$conf, $val];
+            }
+        }
+
+        return [null, ''];
+    }
+
     private function toCompactNumber(string $raw): string
     {
         $value = trim($raw);
@@ -222,7 +247,9 @@ class PayloadTransformer
         }
 
         $negative = str_starts_with($value, '-');
-        $digits = preg_replace('/\D/', '', $value);
+        // Hapus bagian desimal 1-2 digit di akhir (misal .00 atau ,00) agar tidak ikut tergabung menjadi x100
+        $withoutDecimal = preg_replace('/[.,]\d{1,2}$/', '', $value);
+        $digits = preg_replace('/\D/', '', (string) $withoutDecimal);
         if ($digits === '' || $digits === null) {
             return '';
         }
@@ -250,6 +277,6 @@ class PayloadTransformer
             return '';
         }
 
-        return strtoupper($value) === 'IDR' ? 'other' : strtolower($value);
+        return in_array(strtoupper($value), ['IDR', 'RP'], true) ? 'rp' : strtolower($value);
     }
 }

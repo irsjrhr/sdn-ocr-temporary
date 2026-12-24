@@ -46,7 +46,10 @@ class OCRFacade
             'method' => $request->method(),
             'url' => $request->fullUrl(),
             'ip' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'query_params' => $request->query(),
             'headers' => $request->headers->all(),
+            'parsed_payload' => $request->all(),
             'raw_body' => $request->getContent(),
         ]);
 

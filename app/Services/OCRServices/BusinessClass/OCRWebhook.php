@@ -55,7 +55,13 @@ class OCRWebhook implements InterfaceBusiness
 
             // Upload
             $this->minioService->uploadWebhookJsonToMinio($sourceFileLocal, $businessUnit, $jsonFilename);
-            Log::info('OCRBusiness: JSON berhasil disimpan ke MinIO via WebhookMinioService.');
+            Log::info('OCRBusiness: JSON berhasil disimpan ke local storage.', [
+                'transaction_id' => $DTOParameter->transactionId,
+                'business_unit' => $businessUnit,
+                'file_name' => $jsonFilename,
+                'document_url' => $cleanData->documentFileUrl,
+                'transformed_payload' => $cleanData->transformedPayload,
+            ]);
 
             // Hapus lokal
             // File::delete(storage_path('app/'.$sourceFileLocal));
