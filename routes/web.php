@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OcrController;
+use App\Http\Controllers\OcrWebhookLogController;
 use Illuminate\Support\Facades\Route;
 
 // Autentikasi Statis
@@ -28,4 +29,16 @@ Route::middleware('static.auth')->group(function () {
         Route::post('/storage-download-multiple', 'downloadFileMultiple')->name('ocr.storage.download_multiple');
         Route::get('/storage-download-bu/{business_unit}', 'downloadBusinessUnitZip')->name('ocr.storage.download_bu');
     });
+
+    // Modul Monitoring Log Webhook OCR (Khusus Super Admin)
+    Route::controller(OcrWebhookLogController::class)
+        ->prefix('ocr/logs')
+        ->middleware('superadmin.only')
+        ->group(function () {
+            Route::get('/', 'index')->name('ocr.logs.index');
+            Route::get('/async', 'index_async')->name('ocr.logs.index_async');
+            Route::get('/{id}', 'show')->whereNumber('id')->name('ocr.logs.show');
+            Route::delete('/{id}', 'destroy')->whereNumber('id')->name('ocr.logs.destroy');
+            Route::post('/{id}/restore', 'restore')->whereNumber('id')->name('ocr.logs.restore');
+        });
 });

@@ -4,17 +4,20 @@
 Aplikasi web menggunakan **autentikasi saja** (memastikan user sudah login) **tanpa autorisasi** (tidak ada pembatasan role atau permission per Business Unit). Daftar akun disimpan langsung dalam array statis di `app/Http/Controllers/AuthController.php`.
 
 ## Daftar Akun Default
-| Username | Password | Nama | Role (Info Profil) |
-| :--- | :--- | :--- | :--- |
-| `ap.analyst@sdn.id` | `@apocr123` | AP OCR Analyst | Admin |
-| `admin` | `admin123` | Administrator | Admin |
-| `operator` | `operator123` | OCR Operator | Operator |
+| Username | Password | Nama | Role | Akses `/ocr/logs` |
+| :--- | :--- | :--- | :--- | :---: |
+| `superadmin` | `superadmin123` | Super Administrator | Super Admin | Ya |
+| `ap.analyst@sdn.id` | `@apocr123` | AP OCR Analyst | Admin | Tidak |
+| `admin` | `admin123` | Administrator | Admin | Tidak |
+| `operator` | `operator123` | OCR Operator | Operator | Tidak |
 
 Untuk menambah atau mengubah akun, edit konstanta `STATIC_USERS` pada `app/Http/Controllers/AuthController.php`.
 
 ## Komponen Terkait
 - **Controller:** `app/Http/Controllers/AuthController.php` (`showLogin`, `login`, `logout`)
-- **Middleware:** `app/Http/Middleware/StaticAuthMiddleware.php` (alias `static.auth` di `bootstrap/app.php`)
+- **Middleware:**
+  - `app/Http/Middleware/StaticAuthMiddleware.php` (alias `static.auth`) — wajib login untuk semua route `/ocr/*`
+  - `app/Http/Middleware/SuperAdminOnlyMiddleware.php` (alias `superadmin.only`) — membatasi akses `/ocr/logs*` khusus `superadmin` (`role: Super Admin`)
 - **View:** `resources/views/auth/login.blade.php`
 - **Route Web (`routes/web.php`):**
   - `GET /login` — Halaman form login

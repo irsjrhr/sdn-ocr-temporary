@@ -11,10 +11,11 @@ description: Panduan pengembangan, pengujian, dan pemeliharaan aplikasi SDN OCR 
 - Jalankan server lokal: `php artisan serve`
 
 ## Lokasi Penting
-- Akun login statis: `app/Http/Controllers/AuthController.php` (`STATIC_USERS`: `ap.analyst@sdn.id`, `admin`, `operator`)
-- Middleware auth: `app/Http/Middleware/StaticAuthMiddleware.php`
+- Akun login statis: `app/Http/Controllers/AuthController.php` (`STATIC_USERS`: `ap.analyst@sdn.id`, `admin`, `superadmin`, `operator`)
+- Middleware auth: `app/Http/Middleware/StaticAuthMiddleware.php` (`static.auth`) & `SuperAdminOnlyMiddleware.php` (`superadmin.only` untuk `/ocr/logs*`)
 - Storage & versioning: `app/Services/LocalOcrStorageService.php`
-- Webhook receiver: `app/Services/OCRServices/OCRFacade.php` & `BusinessClass/OCRWebhook.php` (`POST /api/v1/webhook`)
+- Webhook receiver & transformer: `app/Services/OCRServices/OCRFacade.php`, `BusinessClass/OCRWebhook.php`, `Nanonets/PayloadTransformer.php` (`POST /api/v1/webhook`)
+- Monitoring Log PostgreSQL (`pgsql_ocr`): `app/Models/WebhookLog.php`, `app/Observers/WebhookLogObserver.php`, `app/Services/Core/Logging.php`, `app/Http/Controllers/OcrWebhookLogController.php`
 - Postman collection: `postman/SDN_OCR_Storage.postman_collection.json`
 - Repository GitHub: `https://github.com/irsjrhr/sdn-ocr-temporary.git` (branch `main`)
 

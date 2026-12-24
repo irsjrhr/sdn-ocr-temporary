@@ -56,15 +56,27 @@ class OCRFacade
         try {
             // Ekstrak metadata pengirim (IP, User-Agent, dll)
             $senderInfo = $this->validation->extractSenderInfo($request);
+            $includePdfHeader = $this->validation->parseIncludePdfHeader(
+                $request->header('include-pdf') ?? $request->header('include_pdf')
+            );
 
-            // Catat log received awal beserta sender_json
+            // Catat log received awal beserta seluruh metadata request ke tabel ocr_webhook_logs
             $webhookLog = $this->logging->logReceived(
                 $rawSourceType ?? 'unknown',
                 'Synchronous',
                 $transactionId,
-                json_encode($request->headers->all()),
-                json_encode($request->all()),
-                json_encode($senderInfo)
+                $request->headers->all(),
+                $request->all(),
+                $senderInfo,
+                [
+                    'include_pdf' => $includePdfHeader,
+                    'http_method' => $request->method(),
+                    'request_url' => $request->fullUrl(),
+                    'client_ip' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'query_params' => $request->query(),
+                    'raw_body' => $request->getContent(),
+                ]
             );
 
             // 1. Eksekusi Validasi Ketat (Header Wajib source-type & Body JSON)
@@ -94,7 +106,8 @@ class OCRFacade
             // Kembali ke ZONA SYNCHRONOUS - Finalisasi Respons Cepat
             // =========================================================================================
 
-            $this->logging->logResponded($webhookLog, $startTime);
+            $responseBody = ['status' => 'Accepted', 'transaction-id' => $transactionId];
+            $this->logging->logResponded($webhookLog, $startTime, 'Accepted', $responseBody, 200);
 
             $this->writeWebhookRequestLog('SUCCESS', $transactionId, [
                 'http_status' => 200,
@@ -106,7 +119,7 @@ class OCRFacade
         } catch (ValidationException $e) {
             $firstError = collect($e->errors())->flatten()->first() ?? $e->getMessage();
             if ($webhookLog) {
-                $this->logging->logFailed($webhookLog, $startTime, $firstError);
+                $this->logging->logFailed($webhookLog, $startTime, $firstError, 400, null, ['error' => $firstError]);
             }
             $this->writeWebhookRequestLog('FAILED_VALIDATION', $transactionId, [
                 'http_status' => 400,
@@ -116,7 +129,7 @@ class OCRFacade
             return $this->response->error($firstError, 400);
         } catch (JsonException $e) {
             if ($webhookLog) {
-                $this->logging->logFailed($webhookLog, $startTime, 'Invalid JSON');
+                $this->logging->logFailed($webhookLog, $startTime, 'Invalid JSON', 400, $e->getMessage(), ['error' => 'Invalid JSON']);
             }
             $this->writeWebhookRequestLog('FAILED_JSON', $transactionId, [
                 'http_status' => 400,
@@ -126,7 +139,7 @@ class OCRFacade
             return $this->response->error('Invalid JSON', 400);
         } catch (\Throwable $e) {
             if ($webhookLog) {
-                $this->logging->logFailed($webhookLog, $startTime, $e->getMessage());
+                $this->logging->logFailed($webhookLog, $startTime, $e->getMessage(), 500, mb_substr($e->getTraceAsString(), 0, 4000), ['error' => 'Internal Error']);
             }
             $this->writeWebhookRequestLog('FAILED_INTERNAL', $transactionId, [
                 'http_status' => 500,

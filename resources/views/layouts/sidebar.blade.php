@@ -1,9 +1,13 @@
 @php
     $currentBu = request()->route('business_unit');
     $isStorageIndex = request()->routeIs('ocr.storage.index');
-    $isStorageActive = request()->routeIs('ocr.storage.*');
+    $isStorageActive = request()->routeIs('ocr.storage.*') || request()->routeIs('ocr.logs.*');
+    $isLogsActive = request()->routeIs('ocr.logs.*');
     $isJti = strtoupper((string) $currentBu) === 'JTI';
     $isUli = strtoupper((string) $currentBu) === 'ULI';
+    $authUser = session('ocr_auth_user', []);
+    $isSuperAdmin = strtolower((string) ($authUser['username'] ?? '')) === 'superadmin'
+        || strtolower((string) ($authUser['role'] ?? '')) === 'super admin';
 @endphp
 
 <!-- MOBILE BACKDROP -->
@@ -88,6 +92,26 @@
                 </li>
             </ul>
         </div>
+
+        @if($isSuperAdmin)
+            <div class="menu-section mb-3">
+                <span class="menu-section-title text-uppercase px-2 d-block mb-2">
+                    Monitoring
+                </span>
+                <ul class="nav flex-column gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('ocr.logs.index') }}"
+                            class="nav-link d-flex align-items-center justify-content-between {{ $isLogsActive ? 'active' : '' }}">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-wave-square flex-shrink-0"></i>
+                                <span class="text-truncate">Webhook Logs</span>
+                            </div>
+                            <span class="badge {{ $isLogsActive ? 'bg-white text-success' : 'bg-success-subtle text-success' }} fs-9 flex-shrink-0 ms-1">PG</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        @endif
     </div>
 
     <div class="sidebar-footer border-top">

@@ -99,6 +99,21 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        'pgsql_ocr' => [
+            'driver' => 'pgsql',
+            'url' => 'postgresql://sdnocr_owner:npg_WhQplGj1HPS8@ep-royal-night-biquczlq-pooler.c-5.ap-southeast-1.aws.neon.tech/sdnocr?sslmode=require&channel_binding=require',
+            'host' => 'ep-royal-night-biquczlq-pooler.c-5.ap-southeast-1.aws.neon.tech',
+            'port' => '5432',
+            'database' => 'sdnocr',
+            'username' => 'sdnocr_owner',
+            'password' => 'npg_WhQplGj1HPS8',
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'require',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),
@@ -149,7 +164,7 @@ return [
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-database-'),
+            'prefix' => env('REDIS_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')) . '-database-'),
             'persistent' => env('REDIS_PERSISTENT', false),
         ],
 

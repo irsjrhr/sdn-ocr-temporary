@@ -26,7 +26,12 @@ class OCRWebhook implements InterfaceBusiness
     public function process($DTOParameter, ?string $queueJobId = null): void
     {
         $startTime = now();
-        $webhookLog = $this->logging->logBackgroundStart($DTOParameter->sourceType, $DTOParameter->transactionId, $queueJobId);
+        $webhookLog = $this->logging->logBackgroundStart(
+            $DTOParameter->sourceType,
+            $DTOParameter->transactionId,
+            $queueJobId,
+            $DTOParameter->includePdf
+        );
 
         try {
             Log::info('OCRFacade: Memulai proses Webhook untuk Transaction ID: ' . $DTOParameter->transactionId);
@@ -73,11 +78,24 @@ class OCRWebhook implements InterfaceBusiness
                 $webhookLog,
                 $startTime,
                 'Completed',
-                'Webhook diproses dan disimpan ke MinIO',
-                json_encode($cleanData->transformedPayload)
+                'Webhook diproses dan disimpan ke local storage',
+                $cleanData->transformedPayload,
+                [
+                    'document_file_name' => $jsonFilename,
+                    'document_file_url' => $cleanData->documentFileUrl,
+                ]
             );
         } catch (\Throwable $e) {
-            $this->logging->logBackgroundComplete($webhookLog, $startTime, 'Failed', $e->getMessage());
+            $this->logging->logBackgroundComplete(
+                $webhookLog,
+                $startTime,
+                'Failed',
+                $e->getMessage(),
+                null,
+                [
+                    'error_trace' => mb_substr($e->getTraceAsString(), 0, 4000),
+                ]
+            );
             throw $e;
         }
     }

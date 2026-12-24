@@ -44,6 +44,10 @@ class PayloadTransformer
         $compactDue = $this->toCompactNumber($dueVal);
         $compactTax = $this->toCompactNumber($taxVal);
 
+        if ($compactDue === '' && $compactTotal !== '') {
+            $compactDue = $compactTotal;
+        }
+
         if ($compactTax === '' && $compactSub !== '' && $compactTotal !== '' && is_numeric($compactSub) && is_numeric($compactTotal)) {
             $diff = (int) $compactTotal - (int) $compactSub;
             if ($diff >= 0) {
@@ -159,45 +163,48 @@ class PayloadTransformer
 
     private function buildLineItemsChildren(array $payload): array
     {
-        $tableCells = [];
+        $lineItems = [];
+
         foreach (NanonetsPayloadHelper::getPredictions($payload) as $item) {
-            if (($item['type'] ?? null) === 'table' && isset($item['cells']) && is_array($item['cells'])) {
-                $tableCells = array_values(array_filter($item['cells'], fn ($c) => is_array($c)));
-                break;
-            }
-        }
-
-        $rows = [];
-        foreach ($tableCells as $cell) {
-            $row = $cell['row'] ?? null;
-            $label = $cell['label'] ?? '';
-            $text = is_string($cell['text'] ?? null) ? trim($cell['text']) : '';
-
-            if (! is_int($row) || $row < 1 || ! is_string($label) || $label === '') {
+            if (($item['type'] ?? null) !== 'table' || ! isset($item['cells']) || ! is_array($item['cells'])) {
                 continue;
             }
 
-            $rows[$row][$label] = $text;
-        }
+            $rows = [];
+            foreach ($item['cells'] as $cell) {
+                if (! is_array($cell)) {
+                    continue;
+                }
 
-        ksort($rows);
-        $lineItems = [];
+                $row = $cell['row'] ?? null;
+                $label = $cell['label'] ?? '';
+                $text = is_string($cell['text'] ?? null) ? trim($cell['text']) : '';
 
-        foreach ($rows as $row) {
-            $lineItems[] = [
-                'category' => 'tuple',
-                'schema_id' => 'line_item',
-                'children' => [
-                    $this->makeDatapoint('item_code', $row['Code'] ?? '', 'string', null),
-                    $this->makeDatapoint('item_description', $row['Description'] ?? '', 'string', null),
-                    $this->makeDatapoint('item_quantity', $this->toQuantityNumber($row['Quantity'] ?? ''), 'number', null),
-                    $this->makeDatapoint('item_uom', $row['UOM'] ?? '', 'string', null),
-                    $this->makeDatapoint('item_amount_base', '', 'number', null),
-                    $this->makeDatapoint('item_amount', $this->toCompactNumber($row['Unit_Price'] ?? ''), 'number', null),
-                    $this->makeDatapoint('item_total_base', '', 'number', null),
-                    $this->makeDatapoint('item_amount_total', $this->toCompactNumber($row['Total_Amount'] ?? ''), 'number', null),
-                ],
-            ];
+                if (! is_int($row) || $row < 1 || ! is_string($label) || $label === '') {
+                    continue;
+                }
+
+                $rows[$row][$label] = $text;
+            }
+
+            ksort($rows);
+
+            foreach ($rows as $row) {
+                $lineItems[] = [
+                    'category' => 'tuple',
+                    'schema_id' => 'line_item',
+                    'children' => [
+                        $this->makeDatapoint('item_code', $row['Code'] ?? '', 'string', null),
+                        $this->makeDatapoint('item_description', $row['Description'] ?? '', 'string', null),
+                        $this->makeDatapoint('item_quantity', $this->toQuantityNumber($row['Quantity'] ?? ''), 'number', null),
+                        $this->makeDatapoint('item_uom', $row['UOM'] ?? '', 'string', null),
+                        $this->makeDatapoint('item_amount_base', '', 'number', null),
+                        $this->makeDatapoint('item_amount', $this->toCompactNumber($row['Unit_Price'] ?? ''), 'number', null),
+                        $this->makeDatapoint('item_total_base', '', 'number', null),
+                        $this->makeDatapoint('item_amount_total', $this->toCompactNumber($row['Total_Amount'] ?? ''), 'number', null),
+                    ],
+                ];
+            }
         }
 
         return $lineItems;
@@ -217,9 +224,40 @@ class PayloadTransformer
             return '';
         }
 
-        foreach (['Y-m-d', 'd.m.Y', 'm/d/Y', 'd/m/Y'] as $fmt) {
-            $dt = \DateTime::createFromFormat('!' . $fmt, $value);
-            if ($dt !== false && $dt->format($fmt) === $value) {
+        // Rapikan spasi di sekitar pemisah tanggal (misal "18 / 12 / 26" -> "18/12/26")
+        $normalized = (string) preg_replace('/\s*([\/\.\-])\s*/', '$1', $value);
+
+        $formats = [
+            'Y-m-d',
+            'd.m.Y',
+            'd/m/Y',
+            'd-m-Y',
+            'j.n.Y',
+            'j/n/Y',
+            'j-n-Y',
+            'm/d/Y',
+            'n/j/Y',
+            'd/m/y',
+            'd.m.y',
+            'd-m-y',
+            'j/n/y',
+            'j.n.y',
+            'j-n-y',
+            'm/d/y',
+            'n/j/y',
+            'd M Y',
+            'd M y',
+            'd-M-Y',
+            'd-M-y',
+            'j M Y',
+            'j M y',
+            'd F Y',
+            'j F Y',
+        ];
+
+        foreach ($formats as $fmt) {
+            $dt = \DateTime::createFromFormat('!' . $fmt, $normalized);
+            if ($dt !== false && strtolower($dt->format($fmt)) === strtolower($normalized)) {
                 return $dt->format('Y-m-d');
             }
         }

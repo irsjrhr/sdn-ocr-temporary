@@ -23,6 +23,11 @@ class AuthController extends Controller
             'name' => 'Administrator',
             'role' => 'Admin',
         ],
+        'superadmin' => [
+            'password' => 'superadmin123',
+            'name' => 'Super Administrator',
+            'role' => 'Super Admin',
+        ],
         'operator' => [
             'password' => 'operator123',
             'name' => 'OCR Operator',
