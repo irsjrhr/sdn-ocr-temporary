@@ -7,14 +7,13 @@ use App\Services\Core\Logging;
 use App\Services\OCRServices\DTO\OCRWebhookDTO;
 use App\Services\OCRServices\Nanonets\NanonetsParserFacade;
 use App\Services\OCRServices\UtilityClass\UsageStateTracker;
-use App\Services\OCRServices\UtilityClass\WebhookMinioService;
-use Illuminate\Support\Facades\File;
+use App\Services\OCRServices\UtilityClass\WebhookLocalStorageService;
 use Illuminate\Support\Facades\Log;
 
 class OCRWebhook implements InterfaceBusiness
 {
     public function __construct(
-        private readonly WebhookMinioService $minioService,
+        private readonly WebhookLocalStorageService $localStorageService,
         private readonly Logging $logging,
         private readonly NanonetsParserFacade $nanonetsParser,
         private readonly UsageStateTracker $usageState
@@ -43,23 +42,19 @@ class OCRWebhook implements InterfaceBusiness
                 $DTOParameter->includePdf
             );
 
-            // 2. Simpan Clean JSON ke lokal sementara, lalu Upload ke local storage
+            // 2. Simpan Clean JSON langsung ke Local Storage (`storage/app/ocr-storage/{BU}/`)
             $businessUnit = $DTOParameter->sourceType ?? 'unknown';
             $jsonFilename = str_ends_with($cleanData->documentFileName, '.json')
                 ? $cleanData->documentFileName
                 : $cleanData->documentFileName . '.json';
-            $sourceFileLocal = 'webhook-data/' . $businessUnit . '/' . $jsonFilename;
 
-            // Simpan lokal sementara (seperti di OCRBusiness asli)
-            File::ensureDirectoryExists(storage_path('app/webhook-data/' . $businessUnit));
-            File::put(storage_path('app/' . $sourceFileLocal), json_encode($cleanData->transformedPayload));
+            Log::info('OCRBusiness: Nama file di Local Storage: ' . $businessUnit . '/' . $jsonFilename);
 
-            // Debug: Tampilkan nama file yang akan diupload
-            Log::info('OCRBusiness: Nama file lokal: ' . $sourceFileLocal);
-            Log::info('OCRBusiness: Nama file di MinIO: ' . $jsonFilename);
-
-            // Upload
-            $this->minioService->uploadWebhookJsonToMinio($sourceFileLocal, $businessUnit, $jsonFilename);
+            $this->localStorageService->saveWebhookJsonToLocalStorage(
+                $cleanData->transformedPayload,
+                $businessUnit,
+                $jsonFilename
+            );
             Log::info('OCRBusiness: JSON berhasil disimpan ke local storage.', [
                 'transaction_id' => $DTOParameter->transactionId,
                 'business_unit' => $businessUnit,
@@ -67,9 +62,6 @@ class OCRWebhook implements InterfaceBusiness
                 'document_url' => $cleanData->documentFileUrl,
                 'transformed_payload' => $cleanData->transformedPayload,
             ]);
-
-            // Hapus lokal
-            // File::delete(storage_path('app/'.$sourceFileLocal));
 
             // 3. Catat Metrik Penggunaan (Webhook Hits)
             $this->usageState->recordUsage($DTOParameter->transactionId, 1);

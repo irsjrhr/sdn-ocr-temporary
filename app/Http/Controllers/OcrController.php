@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\LocalOcrStorageService;
 use App\Services\OCRServices\OCRFacade;
-use App\Services\OCRServices\UtilityClass\WebhookMinioService;
+use App\Services\OCRServices\UtilityClass\WebhookLocalStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -309,7 +309,7 @@ class OcrController extends Controller
      * Simulasi upload JSON testing ke storage lokal (JTI & ULI).
      * Route: GET /api/testing_upload_ocr
      */
-    public function testing_upload_ocr(Request $request, WebhookMinioService $webhookMinioService): JsonResponse
+    public function testing_upload_ocr(Request $request, WebhookLocalStorageService $webhookLocalStorageService): JsonResponse
     {
         $jsonFilePath = 'webhook-data/contoh_response.json';
 
@@ -320,7 +320,7 @@ class OcrController extends Controller
 
             foreach ($targetBus as $bu) {
                 $fileName = 'testing_' . strtolower($bu) . '_' . date('Ymd_His') . '.json';
-                $url = $webhookMinioService->uploadWebhookJsonToMinio(
+                $url = $webhookLocalStorageService->uploadWebhookJsonToLocalStorage(
                     $jsonFilePath,
                     $bu,
                     $fileName
